@@ -1,0 +1,1383 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sunder Food Cart — Fresh, Tasty & Hygienic Street Food</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              bg: '#0f1f24',
+              bgSoft: '#132a30',
+              card: '#1a353c',
+              cardHover: '#1f4048',
+              border: '#274f59',
+              gold: '#f3c969',
+              goldDark: '#e8b84b',
+              amber: '#f59e0b',
+              sage: '#94b3b8',
+              mint: '#34d399',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top left, #17343c 0%, #0f1f24 45%, #0c191e 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f1f24; }
+    ::-webkit-scrollbar-thumb { background: #274f59; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f3c969; }
+
+    /* Hide scrollbar for category pills on mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Glass card effect */
+    .glass-card {
+      background: rgba(26, 53, 60, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 110, 122, 0.38);
+    }
+
+    /* Warm gold gradient button */
+    .btn-gold {
+      background: linear-gradient(135deg, #f7d882 0%, #e8b84b 100%);
+      color: #16282e;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+    .btn-gold:hover {
+      background: linear-gradient(135deg, #fce29a 0%, #f0c259 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(243, 201, 105, 0.25);
+    }
+    .btn-gold:active { transform: translateY(0); }
+
+    /* Offer banner gradients */
+    .offer-banner-1 {
+      background: linear-gradient(135deg, #f6c95e 0%, #f0a43b 65%, #e6862e 100%);
+      color: #1d2629;
+    }
+    .offer-banner-2 {
+      background: linear-gradient(135deg, #f8d878 0%, #eeb54a 60%, #e09134 100%);
+      color: #1d2629;
+    }
+
+    /* Smooth tab fade-in */
+    .tab-panel {
+      animation: fadeSlideIn 0.28s ease;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Toggle switch */
+    .toggle-checkbox:checked {
+      right: 0;
+      border-color: #f3c969;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #f3c969;
+    }
+  </style>
+</head>
+<body class="pb-24 lg:pb-20">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-2"></div>
+
+  <!-- Order Success / Info Modal -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div id="modal-box" class="glass-card rounded-2xl max-w-md w-full p-6 shadow-2xl border border-brand-gold/40 transform transition-all">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div id="modal-icon" class="w-11 h-11 rounded-xl bg-brand-gold/20 text-brand-gold flex items-center justify-center text-xl">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div>
+            <h3 id="modal-title" class="text-lg font-bold text-white">Order Placed!</h3>
+            <p id="modal-subtitle" class="text-xs text-brand-sage">Sunder Food Cart</p>
+          </div>
+        </div>
+        <button onclick="closeModal()" class="text-brand-sage hover:text-white p-1.5 rounded-lg hover:bg-white/10">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-slate-200 leading-relaxed mb-5"></div>
+      <div id="modal-actions" class="flex gap-2 justify-end">
+        <button onclick="closeModal()" class="btn-gold px-5 py-2.5 rounded-xl text-sm">Okay, Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Brand Header -->
+  <header class="sticky top-0 z-40 glass-card border-t-0 border-x-0 border-b border-brand-border/60">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Brand Logo & Name -->
+      <button onclick="switchTab('store')" class="flex items-center gap-3 text-left group shrink-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-brand-gold to-amber-600 flex items-center justify-center text-brand-bg text-xl shadow-lg shadow-amber-500/20 group-hover:scale-105 transition">
+          <i class="fa-solid fa-utensils"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-wide text-brand-gold leading-tight">
+            SUNDER FOOD CART
+          </h1>
+          <p class="text-[11px] sm:text-xs text-brand-sage font-medium">
+            Fresh, Tasty &amp; Hygienic Street Food
+          </p>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation Pills -->
+      <nav class="hidden lg:flex items-center gap-1.5 bg-brand-bg/70 p-1.5 rounded-full border border-brand-border/60">
+        <button data-tab="store" onclick="switchTab('store')" class="top-nav-btn px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-store"></i> Store &amp; Offers
+        </button>
+        <button data-tab="cart" onclick="switchTab('cart')" class="top-nav-btn px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-cart-shopping"></i> My Cart (<span class="cart-count-text">0</span>)
+        </button>
+        <button data-tab="orders" onclick="switchTab('orders')" class="top-nav-btn px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-box-open"></i> Track Orders
+        </button>
+        <button data-tab="chat" onclick="switchTab('chat')" class="top-nav-btn px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-comments"></i> Chat Admin
+        </button>
+        <button data-tab="ratings" onclick="switchTab('ratings')" class="top-nav-btn px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-star"></i> Ratings
+        </button>
+        <button data-tab="account" onclick="switchTab('account')" class="top-nav-btn px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 transition">
+          <i class="fa-solid fa-user"></i> Account
+        </button>
+      </nav>
+
+      <!-- Right User Pill & Logout -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="switchTab('account')" class="flex items-center gap-2 bg-brand-card hover:bg-brand-cardHover border border-brand-border/70 rounded-full pl-1.5 pr-3 py-1 transition">
+          <img id="header-avatar" src="https://api.dicebear.com/9.x/avataaars/svg?seed=Pavitra&backgroundColor=f3c969" alt="Avatar" class="w-7 h-7 rounded-full object-cover border border-brand-gold/70 bg-brand-bg" />
+          <span id="header-user-name" class="text-xs font-semibold text-white hidden sm:inline max-w-[100px] truncate">Pavitra Devi</span>
+        </button>
+        <button onclick="confirmLogout()" class="px-3 py-1.5 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span class="hidden sm:inline">Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6 space-y-5">
+
+    <!-- Customer Profile Header Card (Visible on Store tab for classic reference look) -->
+    <section id="customer-header-card" class="glass-card rounded-2xl p-4 sm:p-5 shadow-xl relative overflow-hidden">
+      <div class="absolute -right-12 -top-12 w-48 h-48 bg-brand-gold/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+        <!-- Left Info -->
+        <div class="flex items-start sm:items-center gap-3.5 sm:gap-4">
+          <div class="relative shrink-0">
+            <img id="profile-card-avatar" src="https://api.dicebear.com/9.x/avataaars/svg?seed=Pavitra&backgroundColor=f3c969" alt="Customer" class="w-14 h-14 sm:w-16 sm:h-16 rounded-full object-cover border-2 border-brand-gold shadow-lg bg-brand-bg" />
+            <label for="quick-avatar-upload" title="Change Photo" class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-brand-gold text-brand-bg flex items-center justify-center text-[10px] cursor-pointer shadow hover:scale-110 transition">
+              <i class="fa-solid fa-camera"></i>
+            </label>
+            <input id="quick-avatar-upload" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+          </div>
+          <div class="space-y-0.5 min-w-0">
+            <p class="text-[11px] sm:text-xs font-medium text-brand-gold/90">Swagat Hai! 🙏</p>
+            <h2 id="profile-card-name" class="text-lg sm:text-xl font-bold text-white leading-snug truncate">Pavitra Devi</h2>
+            <p class="text-xs text-brand-sage flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span><i class="fa-solid fa-phone text-brand-gold mr-1"></i><span id="profile-card-phone">98000 45066</span></span>
+              <span class="hidden sm:inline">•</span>
+              <span class="truncate max-w-full"><i class="fa-solid fa-location-dot text-rose-400 mr-1"></i><span id="profile-card-address">Acharya Family Home, Ambot Ward 2, Payun Gaupalika, Parbat, Nepal</span></span>
+            </p>
+            <button onclick="openLocationMap()" class="text-[11px] text-sky-300 hover:text-sky-200 underline underline-offset-2 flex items-center gap-1 mt-0.5">
+              <i class="fa-solid fa-map-location-dot"></i> Open Location Map
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Actions & Loyalty Points -->
+        <div class="flex flex-row md:flex-col items-center md:items-end justify-between gap-2 shrink-0 pt-2 md:pt-0 border-t md:border-t-0 border-brand-border/50">
+          <button onclick="switchTab('account')" class="btn-gold px-4 py-2 rounded-full text-xs flex items-center gap-1.5 shadow-md">
+            <i class="fa-solid fa-user-pen"></i> My Profile / Photo
+          </button>
+          <div class="flex items-center gap-1.5 text-xs font-semibold text-amber-300 bg-amber-500/15 border border-amber-400/30 px-3 py-1 rounded-full">
+            <i class="fa-solid fa-coins"></i>
+            <span id="profile-points">50</span> Welcome Points
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: STORE & MENU ==================== -->
+    <section id="tab-store" class="tab-panel space-y-5">
+
+      <!-- Promotional Offer Banners -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Offer 1 -->
+        <div class="offer-banner-1 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-6 -bottom-6 text-7xl opacity-15 pointer-events-none">🥟</div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="bg-black/15 text-[#1d2629] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full flex items-center gap-1">
+              <i class="fa-solid fa-fire"></i> Special Offer
+            </span>
+            <span class="bg-white/75 text-[#1d2629] text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-lg border border-black/10">
+              SUNDER20
+            </span>
+          </div>
+          <h3 class="text-base sm:text-lg font-extrabold tracking-tight leading-snug">
+            MAHA BACHAT DHAMAKA • UP TO 20% OFF
+          </h3>
+          <p class="text-xs sm:text-sm font-medium text-[#2d383c] mt-1 mb-3">
+            Rs 400 se upar ke order par FREE Delivery + Special Discount!
+          </p>
+          <div class="flex justify-end">
+            <button onclick="grabPromo('SUNDER20')" class="bg-[#18292e] hover:bg-[#101c20] text-brand-gold text-xs font-bold px-4 py-2 rounded-full flex items-center gap-1.5 transition shadow">
+              Grab Offer <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Offer 2 -->
+        <div class="offer-banner-2 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-5 -bottom-5 text-7xl opacity-15 pointer-events-none">🍜</div>
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="bg-black/15 text-[#1d2629] text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full flex items-center gap-1">
+              <i class="fa-solid fa-bolt"></i> Combo Deal
+            </span>
+            <span class="bg-white/75 text-[#1d2629] text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-lg border border-black/10">
+              FOODIE10
+            </span>
+          </div>
+          <h3 class="text-base sm:text-lg font-extrabold tracking-tight leading-snug">
+            COMBO TREAT &amp; MOMO PLATTER
+          </h3>
+          <p class="text-xs sm:text-sm font-medium text-[#2d383c] mt-1 mb-3">
+            Veg/Chicken Momo + Chowmein + Cold Drink combo par flat 10% OFF!
+          </p>
+          <div class="flex justify-end">
+            <button onclick="grabPromo('FOODIE10')" class="bg-[#18292e] hover:bg-[#101c20] text-brand-gold text-xs font-bold px-4 py-2 rounded-full flex items-center gap-1.5 transition shadow">
+              Grab Offer <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search, Offers Only Toggle & Category Pills -->
+      <div class="glass-card rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+          <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-sage text-sm"></i>
+            <input
+              id="search-input"
+              type="text"
+              oninput="renderMenu()"
+              placeholder="Khana khojein (Momo, Chowmein, Burger, Chai...)"
+              class="w-full bg-brand-bg/90 border border-brand-border/80 focus:border-brand-gold focus:outline-none rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-brand-sage/70 transition"
+            />
+          </div>
+          <label class="flex items-center justify-between sm:justify-start gap-2.5 bg-brand-bg/70 border border-brand-border/70 px-3.5 py-2 rounded-xl cursor-pointer select-none shrink-0">
+            <span class="text-xs font-semibold text-amber-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-tags"></i> Offers Only
+            </span>
+            <input id="offers-only-toggle" type="checkbox" onchange="renderMenu()" class="accent-amber-400 w-4 h-4 cursor-pointer" />
+          </label>
+        </div>
+
+        <!-- Category Pills -->
+        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- Food Cart Items Grid -->
+      <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated via JS -->
+      </div>
+
+      <div id="menu-empty" class="hidden glass-card rounded-2xl p-10 text-center">
+        <div class="text-4xl mb-2">🍽️</div>
+        <h3 class="text-base font-bold text-white">Koi dish nahi mili</h3>
+        <p class="text-xs text-brand-sage mt-1">Search keyword ya category filter change karke try karein.</p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CART ==================== -->
+    <section id="tab-cart" class="tab-panel hidden space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-cart-shopping text-brand-gold"></i> My Food Cart
+          </h2>
+          <p class="text-xs text-brand-sage">Apne pasandida snacks review karein aur order place karein.</p>
+        </div>
+        <button onclick="switchTab('store')" class="text-xs font-semibold text-brand-gold hover:underline">
+          + Add More Items
+        </button>
+      </div>
+
+      <div id="cart-content" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ORDERS ==================== -->
+    <section id="tab-orders" class="tab-panel hidden space-y-5">
+      <div>
+        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-box-open text-brand-gold"></i> Track &amp; Past Orders
+        </h2>
+        <p class="text-xs text-brand-sage">Apne live order ka status aur purane orders yahan dekhein.</p>
+      </div>
+
+      <div id="orders-container" class="space-y-4">
+        <!-- Populated via JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: CHAT ADMIN ==================== -->
+    <section id="tab-chat" class="tab-panel hidden">
+      <div class="glass-card rounded-2xl overflow-hidden flex flex-col h-[540px] sm:h-[580px] shadow-2xl">
+        <!-- Chat Header -->
+        <div class="bg-brand-bg/80 border-b border-brand-border/70 px-4 py-3 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="relative">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-gold to-amber-600 flex items-center justify-center text-brand-bg font-extrabold text-sm">
+                SF
+              </div>
+              <span class="w-3 h-3 rounded-full bg-emerald-400 border-2 border-brand-bg absolute bottom-0 right-0"></span>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white">Sunder Food Cart Admin</h3>
+              <p class="text-[11px] text-emerald-400 font-medium">Online • Usually replies in 1 min</p>
+            </div>
+          </div>
+          <button onclick="showToast('Calling Sunder Food Cart (+977 98000 12345)...', 'info')" class="w-9 h-9 rounded-full bg-brand-card hover:bg-brand-cardHover border border-brand-border flex items-center justify-center text-brand-gold text-sm transition">
+            <i class="fa-solid fa-phone"></i>
+          </button>
+        </div>
+
+        <!-- Messages Feed -->
+        <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-brand-bg/40">
+          <!-- Populated via JS -->
+        </div>
+
+        <!-- Quick Reply Chips -->
+        <div class="px-3 py-2 border-t border-brand-border/40 bg-brand-bg/60 flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <button onclick="sendQuickReply('Mera order kab tak aayega?')" class="shrink-0 text-[11px] font-medium bg-brand-card hover:bg-brand-gold hover:text-brand-bg border border-brand-border/70 text-slate-200 px-3 py-1.5 rounded-full transition">
+            Mera order kab tak aayega?
+          </button>
+          <button onclick="sendQuickReply('Extra spicy banana bhaiya 🌶️')" class="shrink-0 text-[11px] font-medium bg-brand-card hover:bg-brand-gold hover:text-brand-bg border border-brand-border/70 text-slate-200 px-3 py-1.5 rounded-full transition">
+            Extra spicy banana bhaiya 🌶️
+          </button>
+          <button onclick="sendQuickReply('Location confirm karna hai')" class="shrink-0 text-[11px] font-medium bg-brand-card hover:bg-brand-gold hover:text-brand-bg border border-brand-border/70 text-slate-200 px-3 py-1.5 rounded-full transition">
+            Location confirm karna hai
+          </button>
+          <button onclick="sendQuickReply('Aaj ka special kya hai?')" class="shrink-0 text-[11px] font-medium bg-brand-card hover:bg-brand-gold hover:text-brand-bg border border-brand-border/70 text-slate-200 px-3 py-1.5 rounded-full transition">
+            Aaj ka special kya hai?
+          </button>
+        </div>
+
+        <!-- Chat Input Bar -->
+        <form onsubmit="handleChatSubmit(event)" class="p-3 bg-brand-bg/85 border-t border-brand-border/70 flex items-center gap-2">
+          <input
+            id="chat-input"
+            type="text"
+            placeholder="Apna message likhein..."
+            class="flex-1 bg-brand-card border border-brand-border/80 focus:border-brand-gold focus:outline-none rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-brand-sage/70"
+          />
+          <button type="submit" class="btn-gold w-11 h-11 rounded-xl flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: RATINGS & REVIEWS ==================== -->
+    <section id="tab-ratings" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Average Rating Summary -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col items-center justify-center text-center">
+          <div class="text-5xl font-extrabold text-brand-gold" id="avg-rating-score">4.8</div>
+          <div class="flex items-center gap-1 text-amber-400 text-lg my-2">
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star-half-stroke"></i>
+          </div>
+          <p class="text-xs text-brand-sage"><span id="total-reviews-count">3</span> verified customer reviews</p>
+          <div class="w-full mt-5 space-y-2 text-xs">
+            <div class="flex items-center gap-2"><span class="w-16 text-left text-brand-sage">Food Taste</span><div class="flex-1 h-2 bg-brand-bg rounded-full overflow-hidden"><div class="h-full bg-brand-gold w-[95%]"></div></div><span class="w-7 text-right">4.9</span></div>
+            <div class="flex items-center gap-2"><span class="w-16 text-left text-brand-sage">Delivery</span><div class="flex-1 h-2 bg-brand-bg rounded-full overflow-hidden"><div class="h-full bg-emerald-400 w-[88%]"></div></div><span class="w-7 text-right">4.6</span></div>
+            <div class="flex items-center gap-2"><span class="w-16 text-left text-brand-sage">Hygiene</span><div class="flex-1 h-2 bg-brand-bg rounded-full overflow-hidden"><div class="h-full bg-sky-400 w-[94%]"></div></div><span class="w-7 text-right">4.8</span></div>
+          </div>
+        </div>
+
+        <!-- Write a Review Form -->
+        <form onsubmit="submitReview(event)" class="lg:col-span-2 glass-card rounded-2xl p-5 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-pen-to-square text-brand-gold"></i> Rate Sunder Food Cart
+          </h3>
+          <div>
+            <label class="text-xs text-brand-sage block mb-1.5">Overall Star Rating</label>
+            <div id="star-selector" class="flex items-center gap-2 text-2xl cursor-pointer">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="text-[11px] text-brand-sage block mb-1">Food Quality</label>
+              <select id="review-food-q" class="w-full bg-brand-bg border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:border-brand-gold outline-none">
+                <option value="Zabardast 🔥">Zabardast 🔥</option>
+                <option value="Fresh & Tasty">Fresh &amp; Tasty</option>
+                <option value="Good">Good</option>
+                <option value="Needs Improvement">Needs Improvement</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] text-brand-sage block mb-1">Delivery Speed</label>
+              <select id="review-delivery-q" class="w-full bg-brand-bg border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:border-brand-gold outline-none">
+                <option value="Super Fast ⚡">Super Fast ⚡</option>
+                <option value="On Time">On Time</option>
+                <option value="Slightly Late">Slightly Late</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] text-brand-sage block mb-1">Packaging</label>
+              <select id="review-pack-q" class="w-full bg-brand-bg border border-brand-border rounded-xl px-3 py-2 text-xs text-white focus:border-brand-gold outline-none">
+                <option value="Clean & Hot 📦">Clean &amp; Hot 📦</option>
+                <option value="Neat">Neat</option>
+                <option value="Okay">Okay</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs text-brand-sage block mb-1">Your Feedback</label>
+            <textarea id="review-comment" rows="3" required placeholder="Apna experience share karein (e.g. Momo bahut tasty tha bhaiya!)" class="w-full bg-brand-bg border border-brand-border rounded-xl p-3 text-sm text-white placeholder:text-brand-sage/60 focus:border-brand-gold outline-none"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="btn-gold px-6 py-2.5 rounded-xl text-sm flex items-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i> Submit Review
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Customer Reviews List -->
+      <div class="space-y-3">
+        <h3 class="text-base font-bold text-white">Recent Customer Reviews</h3>
+        <div id="reviews-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: ACCOUNT ==================== -->
+    <section id="tab-account" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Profile Picture & Loyalty Card -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col items-center text-center space-y-4">
+          <div class="relative">
+            <img id="account-avatar-preview" src="https://api.dicebear.com/9.x/avataaars/svg?seed=Pavitra&backgroundColor=f3c969" alt="Avatar" class="w-28 h-28 rounded-full border-4 border-brand-gold object-cover bg-brand-bg shadow-xl" />
+            <label for="account-avatar-upload" class="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-brand-gold text-brand-bg flex items-center justify-center cursor-pointer shadow-lg hover:scale-105 transition">
+              <i class="fa-solid fa-camera"></i>
+            </label>
+            <input id="account-avatar-upload" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+          </div>
+          <div>
+            <h3 id="account-display-name" class="text-lg font-bold text-white">Pavitra Devi</h3>
+            <p class="text-xs text-brand-sage">Regular Foodie Member</p>
+          </div>
+          <div class="w-full bg-brand-bg/70 border border-brand-border/60 rounded-xl p-3 flex items-center justify-between">
+            <span class="text-xs text-brand-sage flex items-center gap-1.5"><i class="fa-solid fa-coins text-amber-400"></i> Welcome Points</span>
+            <span id="account-points" class="text-sm font-extrabold text-brand-gold">50 pts</span>
+          </div>
+          <!-- Preset Avatars -->
+          <div class="w-full">
+            <p class="text-[11px] text-brand-sage mb-2">Choose Quick Avatar</p>
+            <div class="flex items-center justify-center gap-2">
+              <button type="button" onclick="setPresetAvatar('Pavitra')" class="w-9 h-9 rounded-full overflow-hidden border-2 border-transparent hover:border-brand-gold transition">
+                <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=Pavitra&backgroundColor=f3c969" class="w-full h-full" alt="A1" />
+              </button>
+              <button type="button" onclick="setPresetAvatar('Sunder')" class="w-9 h-9 rounded-full overflow-hidden border-2 border-transparent hover:border-brand-gold transition">
+                <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=Sunder&backgroundColor=6ee7b7" class="w-full h-full" alt="A2" />
+              </button>
+              <button type="button" onclick="setPresetAvatar('Riya')" class="w-9 h-9 rounded-full overflow-hidden border-2 border-transparent hover:border-brand-gold transition">
+                <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=Riya&backgroundColor=93c5fd" class="w-full h-full" alt="A3" />
+              </button>
+              <button type="button" onclick="setPresetAvatar('Aarav')" class="w-9 h-9 rounded-full overflow-hidden border-2 border-transparent hover:border-brand-gold transition">
+                <img src="https://api.dicebear.com/9.x/avataaars/svg?seed=Aarav&backgroundColor=fda4af" class="w-full h-full" alt="A4" />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit Account Form -->
+        <form onsubmit="saveProfile(event)" class="lg:col-span-2 glass-card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-brand-border/50 pb-3">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-user-gear text-brand-gold"></i> Account Details
+            </h3>
+            <span class="text-[11px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">Verified</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-xs text-brand-sage block mb-1">Full Name</label>
+              <input id="input-name" type="text" required class="w-full bg-brand-bg border border-brand-border focus:border-brand-gold rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="text-xs text-brand-sage block mb-1">Phone Number</label>
+              <input id="input-phone" type="tel" required class="w-full bg-brand-bg border border-brand-border focus:border-brand-gold rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs text-brand-sage block mb-1">Email Address</label>
+            <input id="input-email" type="email" required class="w-full bg-brand-bg border border-brand-border focus:border-brand-gold rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          </div>
+
+          <div>
+            <label class="text-xs text-brand-sage block mb-1">Full Delivery Address</label>
+            <textarea id="input-address" rows="2" required class="w-full bg-brand-bg border border-brand-border focus:border-brand-gold rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+            <button type="button" onclick="confirmLogout()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-semibold flex items-center gap-1.5 transition">
+              <i class="fa-solid fa-right-from-bracket"></i> Logout Account
+            </button>
+            <button type="submit" class="btn-gold px-6 py-2.5 rounded-xl text-sm flex items-center gap-2">
+              <i class="fa-solid fa-floppy-disk"></i> Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Persistent Bottom Navigation Bar -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 glass-card border-b-0 border-x-0 border-t border-brand-border/80 shadow-[0_-8px_30px_rgba(0,0,0,0.45)]">
+    <div class="max-w-3xl mx-auto grid grid-cols-6">
+      <button data-tab="store" onclick="switchTab('store')" class="bottom-nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-[10px] sm:text-xs font-semibold transition">
+        <i class="fa-solid fa-bag-shopping text-base sm:text-lg"></i>
+        <span>Store</span>
+      </button>
+      <button data-tab="cart" onclick="switchTab('cart')" class="bottom-nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-[10px] sm:text-xs font-semibold transition relative">
+        <div class="relative">
+          <i class="fa-solid fa-cart-shopping text-base sm:text-lg"></i>
+          <span class="cart-badge hidden absolute -top-2 -right-3 bg-brand-gold text-brand-bg text-[9px] font-extrabold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">0</span>
+        </div>
+        <span>Cart (<span class="cart-count-text">0</span>)</span>
+      </button>
+      <button data-tab="orders" onclick="switchTab('orders')" class="bottom-nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-[10px] sm:text-xs font-semibold transition">
+        <i class="fa-solid fa-cube text-base sm:text-lg"></i>
+        <span>Orders</span>
+      </button>
+      <button data-tab="chat" onclick="switchTab('chat')" class="bottom-nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-[10px] sm:text-xs font-semibold transition">
+        <i class="fa-solid fa-comment-dots text-base sm:text-lg"></i>
+        <span>Chat</span>
+      </button>
+      <button data-tab="ratings" onclick="switchTab('ratings')" class="bottom-nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-[10px] sm:text-xs font-semibold transition">
+        <i class="fa-solid fa-star text-base sm:text-lg"></i>
+        <span>Rating</span>
+      </button>
+      <button data-tab="account" onclick="switchTab('account')" class="bottom-nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-[10px] sm:text-xs font-semibold transition">
+        <i class="fa-solid fa-user text-base sm:text-lg"></i>
+        <span>Account</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // ==================== STATE & DATA ====================
+    const CATEGORIES = [
+      'ALL',
+      'Momos',
+      'Noodles & Chowmein',
+      'Burgers & Rolls',
+      'Chaat & Snacks',
+      'Beverages',
+      'Combos',
+      'Desserts'
+    ];
+
+    const MENU_ITEMS = [
+      { id: 1, name: 'Steamed Veg Momo', category: 'Momos', desc: '8 pcs juicy steamed veg momos served with spicy tomato sesame achar.', price: 120, oldPrice: 140, discount: '14% OFF', badge: 'Fresh', emoji: '🥟' },
+      { id: 2, name: 'Crispy Chicken Momo', category: 'Momos', desc: 'Golden fried chicken momos tossed in garlic chilli masala.', price: 170, oldPrice: 200, discount: '15% OFF', badge: 'Bestseller', emoji: '🍗' },
+      { id: 3, name: 'Paneer Chowmein', category: 'Noodles & Chowmein', desc: 'Wok-tossed smoky hakka noodles with fresh paneer & crunchy veggies.', price: 150, oldPrice: null, discount: null, badge: 'In Stock', emoji: '🍜' },
+      { id: 4, name: 'Aloo Tikki Burger', category: 'Burgers & Rolls', desc: 'Crispy spiced potato patty, mint mayo, onion rings & melted cheese.', price: 90, oldPrice: 110, discount: '18% OFF', badge: 'Fresh', emoji: '🍔' },
+      { id: 5, name: 'Spicy Pani Puri', category: 'Chaat & Snacks', desc: '8 crispy puris with tangy pudina-imli pani & masala aloo filling.', price: 60, oldPrice: null, discount: null, badge: 'In Stock', emoji: '🥣' },
+      { id: 6, name: 'Samosa Chaat', category: 'Chaat & Snacks', desc: 'Crushed crispy samosa topped with curd, sweet chutney, sev & pomegranate.', price: 85, oldPrice: 100, discount: '15% OFF', badge: 'Popular', emoji: '🥠' },
+      { id: 7, name: 'Masala Maggi', category: 'Noodles & Chowmein', desc: 'Street-style double masala Maggi with butter, peas & sweet corn.', price: 70, oldPrice: null, discount: null, badge: 'In Stock', emoji: '🍲' },
+      { id: 8, name: 'Egg Roll', category: 'Burgers & Rolls', desc: 'Flaky paratha wrapped with double egg, spiced onions & green chutney.', price: 110, oldPrice: 130, discount: '15% OFF', badge: 'Fresh', emoji: '🌯' },
+      { id: 9, name: 'Masala Chai', category: 'Beverages', desc: 'Garama-garam adrak elaichi kulhad chai brewed with fresh milk.', price: 35, oldPrice: null, discount: null, badge: 'Hot', emoji: '☕' },
+      { id: 10, name: 'Cold Coffee', category: 'Beverages', desc: 'Thick & creamy iced coffee topped with rich chocolate drizzle.', price: 110, oldPrice: null, discount: null, badge: 'Chilled', emoji: '🧋' },
+      { id: 11, name: 'Mango Lassi', category: 'Beverages', desc: 'Sweet Punjabi curd lassi blended with Alphonso mango pulp & nuts.', price: 95, oldPrice: 110, discount: '14% OFF', badge: 'Fresh', emoji: '🥭' },
+      { id: 12, name: 'Gulab Jamun (2 pcs)', category: 'Desserts', desc: 'Soft warm khoya jamuns soaked in aromatic saffron cardamom syrup.', price: 65, oldPrice: null, discount: null, badge: 'Sweet', emoji: '🍮' },
+      { id: 13, name: 'Momo + Chowmein Combo', category: 'Combos', desc: 'Half Steamed Momo + Half Veg Chowmein + 1 Chilled Cold Drink.', price: 249, oldPrice: 310, discount: '20% OFF', badge: 'Super Saver', emoji: '🍱' }
+    ];
+
+    const state = {
+      activeTab: 'store',
+      activeCategory: 'ALL',
+      cart: [], // [{id, qty}]
+      promoCode: null,
+      discountRate: 0,
+      paymentMethod: 'COD',
+      selectedStar: 5,
+      user: {
+        name: 'Pavitra Devi',
+        phone: '98000 45066',
+        email: 'pavitra.devi@example.com',
+        address: 'Acharya Family Home, Ambot Ward 2, Payun Gaupalika, Parbat, Nepal',
+        avatar: 'https://api.dicebear.com/9.x/avataaars/svg?seed=Pavitra&backgroundColor=f3c969',
+        points: 50
+      },
+      orders: [
+        {
+          id: 'SFC-1042',
+          date: 'Today, 4:15 PM',
+          items: [
+            { name: 'Steamed Veg Momo', qty: 1, price: 120 },
+            { name: 'Masala Chai', qty: 2, price: 35 }
+          ],
+          total: 190,
+          statusStep: 2, // 0 Placed, 1 Preparing, 2 Out for Delivery, 3 Delivered
+          statusText: 'Out for Delivery',
+          payment: 'Cash on Delivery'
+        },
+        {
+          id: 'SFC-1028',
+          date: '14 Dec 2026, 6:40 PM',
+          items: [
+            { name: 'Crispy Chicken Momo', qty: 1, price: 170 },
+            { name: 'Paneer Chowmein', qty: 1, price: 150 }
+          ],
+          total: 320,
+          statusStep: 3,
+          statusText: 'Delivered',
+          payment: 'Online Pay'
+        }
+      ],
+      messages: [
+        { sender: 'admin', text: 'Namaste Pavitra ji! 🙏 Sunder Food Cart mein aapka swagat hai. Batayein aaj kya garma-garam banayein?', time: '4:10 PM' },
+        { sender: 'user', text: 'Namaste! Mera Veg Momo thoda extra spicy rakhna bhaiya.', time: '4:12 PM' },
+        { sender: 'admin', text: 'Bilkul ji! Extra spicy chutney ke saath pack kar rahe hain. 15 minute mein pahunch jayega. 🥟🔥', time: '4:13 PM' }
+      ],
+      reviews: [
+        { name: 'Pavitra Devi', rating: 5, food: 'Zabardast 🔥', delivery: 'Super Fast ⚡', pack: 'Clean & Hot 📦', comment: 'Steamed momo aur masala chai bilkul ghar jaisa tasty tha! Delivery bhi time par hui.', date: '2 days ago' },
+        { name: 'Rohan Thapa', rating: 5, food: 'Fresh & Tasty', delivery: 'On Time', pack: 'Clean & Hot 📦', comment: 'Best street food cart in town. Hygiene ka poora dhyan rakha jata hai.', date: '5 days ago' },
+        { name: 'Anjali Sharma', rating: 4, food: 'Zabardast 🔥', delivery: 'On Time', pack: 'Neat', comment: 'Paneer chowmein aur cold coffee combo must try hai!', date: '1 week ago' }
+      ]
+    };
+
+    // ==================== INITIALIZATION ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      syncProfileUI();
+      renderCategories();
+      renderMenu();
+      updateCartBadges();
+      renderOrders();
+      renderChat();
+      renderStarSelector();
+      renderReviews();
+      updateNavStyles();
+    });
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      const activePanel = document.getElementById(`tab-${tabName}`);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      // Show customer header card prominently on store tab
+      const headerCard = document.getElementById('customer-header-card');
+      headerCard.style.display = (tabName === 'store') ? 'block' : 'none';
+
+      if (tabName === 'cart') renderCart();
+      if (tabName === 'orders') renderOrders();
+      if (tabName === 'chat') scrollChatBottom();
+      if (tabName === 'account') syncProfileUI();
+
+      updateNavStyles();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateNavStyles() {
+      // Top desktop nav
+      document.querySelectorAll('.top-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        if (isActive) {
+          btn.className = 'top-nav-btn px-4 py-1.5 rounded-full text-xs font-bold flex items-center gap-2 transition bg-brand-gold text-brand-bg shadow';
+        } else {
+          btn.className = 'top-nav-btn px-4 py-1.5 rounded-full text-xs font-semibold flex items-center gap-2 transition text-brand-sage hover:text-white hover:bg-white/10';
+        }
+      });
+
+      // Bottom mobile/tablet nav
+      document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        if (isActive) {
+          btn.className = 'bottom-nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-[10px] sm:text-xs font-bold transition text-brand-gold border-t-2 border-brand-gold bg-brand-gold/5';
+        } else {
+          btn.className = 'bottom-nav-btn py-2.5 flex flex-col items-center justify-center gap-1 text-[10px] sm:text-xs font-semibold transition text-brand-sage hover:text-white border-t-2 border-transparent';
+        }
+      });
+    }
+
+    // ==================== TOAST & MODAL ====================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-900/95 border-emerald-400/50 text-emerald-100',
+        info: 'bg-brand-card/95 border-brand-gold/50 text-amber-100',
+        error: 'bg-rose-900/95 border-rose-400/50 text-rose-100'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        info: 'fa-circle-info text-brand-gold',
+        error: 'fa-circle-exclamation text-rose-400'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto border backdrop-blur-md rounded-xl px-4 py-3 shadow-2xl flex items-center gap-2.5 text-xs font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(20px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function openModal(title, subtitle, bodyHtml, iconClass = 'fa-circle-check') {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-subtitle').textContent = subtitle;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-icon').innerHTML = `<i class="fa-solid ${iconClass}"></i>`;
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function openLocationMap() {
+      openModal(
+        'Delivery Location',
+        'Sunder Food Cart GPS',
+        `<div class="space-y-2">
+          <p class="text-slate-200"><i class="fa-solid fa-location-dot text-rose-400 mr-1.5"></i><strong>${state.user.address}</strong></p>
+          <div class="w-full h-36 rounded-xl bg-brand-bg border border-brand-border/70 flex flex-col items-center justify-center text-brand-sage gap-2 mt-2">
+            <i class="fa-solid fa-map-location-dot text-3xl text-brand-gold"></i>
+            <span class="text-xs">Live Map Preview • 1.2 km from Sunder Food Cart</span>
+          </div>
+        </div>`,
+        'fa-map-location-dot'
+      );
+    }
+
+    function confirmLogout() {
+      openModal(
+        'Logout Confirmation',
+        'Sunder Food Cart Account',
+        `<p>Kya aap sach mein apne account <strong>${state.user.name}</strong> se logout karna chahte hain? Aapka cart save rahega.</p>`,
+        'fa-right-from-bracket'
+      );
+    }
+
+    // ==================== PROFILE & AVATAR ====================
+    function syncProfileUI() {
+      const u = state.user;
+      document.getElementById('header-user-name').textContent = u.name;
+      document.getElementById('header-avatar').src = u.avatar;
+      document.getElementById('profile-card-name').textContent = u.name;
+      document.getElementById('profile-card-phone').textContent = u.phone;
+      document.getElementById('profile-card-address').textContent = u.address;
+      document.getElementById('profile-card-avatar').src = u.avatar;
+      document.getElementById('profile-points').textContent = u.points;
+
+      document.getElementById('account-avatar-preview').src = u.avatar;
+      document.getElementById('account-display-name').textContent = u.name;
+      document.getElementById('account-points').textContent = `${u.points} pts`;
+      document.getElementById('input-name').value = u.name;
+      document.getElementById('input-phone').value = u.phone;
+      document.getElementById('input-email').value = u.email;
+      document.getElementById('input-address').value = u.address;
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      state.user.name = document.getElementById('input-name').value.trim();
+      state.user.phone = document.getElementById('input-phone').value.trim();
+      state.user.email = document.getElementById('input-email').value.trim();
+      state.user.address = document.getElementById('input-address').value.trim();
+      syncProfileUI();
+      showToast('Profile updated successfully! ✅', 'success');
+    }
+
+    function setPresetAvatar(seed) {
+      const colors = { Pavitra: 'f3c969', Sunder: '6ee7b7', Riya: '93c5fd', Aarav: 'fda4af' };
+      state.user.avatar = `https://api.dicebear.com/9.x/avataaars/svg?seed=${seed}&backgroundColor=${colors[seed] || 'f3c969'}`;
+      syncProfileUI();
+      showToast('Avatar updated!', 'success');
+    }
+
+    function handleAvatarUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        state.user.avatar = e.target.result;
+        syncProfileUI();
+        showToast('Profile photo updated! 📸', 'success');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ==================== PROMO CODES ====================
+    function grabPromo(code) {
+      applyPromoCode(code, true);
+      // Copy fallback using execCommand
+      const temp = document.createElement('textarea');
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      temp.remove();
+      showToast(`Promo "${code}" applied & copied! 🎉`, 'success');
+    }
+
+    function applyPromoCode(rawCode, silent = false) {
+      const code = rawCode.trim().toUpperCase();
+      if (code === 'SUNDER20') {
+        state.promoCode = 'SUNDER20';
+        state.discountRate = 0.20;
+        if (!silent) showToast('SUNDER20 applied — 20% OFF!', 'success');
+      } else if (code === 'FOODIE10') {
+        state.promoCode = 'FOODIE10';
+        state.discountRate = 0.10;
+        if (!silent) showToast('FOODIE10 applied — 10% OFF!', 'success');
+      } else {
+        if (!silent) showToast('Invalid promo code. Try SUNDER20 or FOODIE10.', 'error');
+        return;
+      }
+      if (state.activeTab === 'cart') renderCart();
+    }
+
+    // ==================== STORE / MENU ====================
+    function renderCategories() {
+      const container = document.getElementById('category-pills');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = cat === state.activeCategory;
+        return `
+          <button
+            onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+            class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+              active
+                ? 'bg-brand-gold text-brand-bg border-brand-gold shadow-md'
+                : 'bg-brand-bg/70 text-brand-sage border-brand-border/70 hover:text-white hover:border-brand-gold/50'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      state.activeCategory = cat;
+      renderCategories();
+      renderMenu();
+    }
+
+    function getCartQty(itemId) {
+      const found = state.cart.find(c => c.id === itemId);
+      return found ? found.qty : 0;
+    }
+
+    function renderMenu() {
+      const query = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+      const offersOnly = document.getElementById('offers-only-toggle')?.checked || false;
+
+      const filtered = MENU_ITEMS.filter(item => {
+        const matchCat = state.activeCategory === 'ALL' || item.category === state.activeCategory;
+        const matchSearch = !query || item.name.toLowerCase().includes(query) || item.desc.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+        const matchOffer = !offersOnly || Boolean(item.discount);
+        return matchCat && matchSearch && matchOffer;
+      });
+
+      const grid = document.getElementById('menu-grid');
+      const empty = document.getElementById('menu-empty');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(item => {
+        const qty = getCartQty(item.id);
+        return `
+          <article class="glass-card rounded-2xl p-4 flex flex-col justify-between hover:border-brand-gold/50 transition group shadow-lg">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${item.discount ? `<span class="bg-amber-500/20 text-amber-300 border border-amber-400/40 text-[10px] font-bold px-2 py-0.5 rounded-md">${item.discount}</span>` : ''}
+                  <span class="text-[11px] font-medium text-brand-sage">${item.category}</span>
+                </div>
+                <span class="text-[11px] font-semibold text-emerald-400 shrink-0">${item.badge}</span>
+              </div>
+
+              <div class="flex items-start gap-3 mb-3">
+                <div class="w-12 h-12 rounded-xl bg-brand-bg/90 border border-brand-border/70 flex items-center justify-center text-2xl shrink-0 group-hover:scale-105 transition">
+                  ${item.emoji}
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-base font-bold text-white leading-snug">${item.name}</h3>
+                  <p class="text-xs text-brand-sage line-clamp-2 mt-0.5">${item.desc}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-2 space-y-3">
+              <div class="flex items-baseline gap-2">
+                <span class="text-lg font-extrabold text-brand-gold">Rs ${item.price}</span>
+                ${item.oldPrice ? `<span class="text-xs text-brand-sage line-through">Rs ${item.oldPrice}</span>` : ''}
+              </div>
+
+              ${qty === 0 ? `
+                <button onclick="addToCart(${item.id})" class="btn-gold w-full py-2.5 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow">
+                  <i class="fa-solid fa-plus"></i> Add to Cart
+                </button>
+              ` : `
+                <div class="flex items-center justify-between bg-brand-bg/90 border border-brand-gold/60 rounded-xl p-1">
+                  <button onclick="updateQty(${item.id}, -1)" class="w-9 h-8 rounded-lg bg-brand-card hover:bg-rose-500/30 text-white font-bold transition">-</button>
+                  <span class="text-sm font-extrabold text-brand-gold">${qty} in cart</span>
+                  <button onclick="updateQty(${item.id}, 1)" class="w-9 h-8 rounded-lg btn-gold font-bold">+</button>
+                </div>
+              `}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==================== CART LOGIC ====================
+    function addToCart(itemId) {
+      const existing = state.cart.find(c => c.id === itemId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({ id: itemId, qty: 1 });
+      }
+      const item = MENU_ITEMS.find(i => i.id === itemId);
+      showToast(`${item.name} added to cart!`, 'success');
+      updateCartBadges();
+      renderMenu();
+      if (state.activeTab === 'cart') renderCart();
+    }
+
+    function updateQty(itemId, delta) {
+      const idx = state.cart.findIndex(c => c.id === itemId);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) {
+        state.cart.splice(idx, 1);
+      }
+      updateCartBadges();
+      renderMenu();
+      if (state.activeTab === 'cart') renderCart();
+    }
+
+    function removeFromCart(itemId) {
+      state.cart = state.cart.filter(c => c.id !== itemId);
+      updateCartBadges();
+      renderMenu();
+      renderCart();
+    }
+
+    function updateCartBadges() {
+      const totalItems = state.cart.reduce((sum, c) => sum + c.qty, 0);
+      document.querySelectorAll('.cart-count-text').forEach(el => el.textContent = totalItems);
+      document.querySelectorAll('.cart-badge').forEach(el => {
+        el.textContent = totalItems;
+        el.classList.toggle('hidden', totalItems === 0);
+      });
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-content');
+      if (state.cart.length === 0) {
+        container.innerHTML = `
+          <div class="lg:col-span-3 glass-card rounded-2xl p-10 text-center space-y-3">
+            <div class="text-5xl">🛒</div>
+            <h3 class="text-lg font-bold text-white">Aapka cart abhi khaali hai</h3>
+            <p class="text-xs text-brand-sage max-w-sm mx-auto">Garama-garam momo, chowmein aur masala chai add karein aur maza uthayein!</p>
+            <button onclick="switchTab('store')" class="btn-gold px-6 py-2.5 rounded-xl text-sm inline-flex items-center gap-2 mt-2">
+              <i class="fa-solid fa-store"></i> Explore Menu
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const subtotal = state.cart.reduce((sum, c) => {
+        const item = MENU_ITEMS.find(m => m.id === c.id);
+        return sum + (item.price * c.qty);
+      }, 0);
+      const discount = Math.round(subtotal * state.discountRate);
+      const deliveryFee = subtotal >= 400 ? 0 : 40;
+      const grandTotal = subtotal - discount + deliveryFee;
+
+      const itemsHtml = state.cart.map(c => {
+        const item = MENU_ITEMS.find(m => m.id === c.id);
+        return `
+          <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 h-12 rounded-xl bg-brand-bg border border-brand-border flex items-center justify-center text-2xl shrink-0">${item.emoji}</div>
+              <div class="min-w-0">
+                <h4 class="text-sm font-bold text-white truncate">${item.name}</h4>
+                <p class="text-xs text-brand-gold font-semibold">Rs ${item.price} x ${c.qty} = Rs ${item.price * c.qty}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center bg-brand-bg rounded-lg border border-brand-border/80">
+                <button onclick="updateQty(${item.id}, -1)" class="w-7 h-7 text-xs font-bold hover:text-brand-gold">-</button>
+                <span class="px-2 text-xs font-bold text-white">${c.qty}</span>
+                <button onclick="updateQty(${item.id}, 1)" class="w-7 h-7 text-xs font-bold hover:text-brand-gold">+</button>
+              </div>
+              <button onclick="removeFromCart(${item.id})" class="p-2 text-rose-400 hover:bg-rose-500/15 rounded-lg transition" title="Remove">
+                <i class="fa-solid fa-trash text-xs"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="lg:col-span-2 space-y-3">
+          ${itemsHtml}
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 space-y-4 h-fit">
+          <h3 class="text-base font-bold text-white border-b border-brand-border/50 pb-2">Bill Summary</h3>
+
+          <!-- Promo Input -->
+          <div class="flex gap-2">
+            <input id="promo-input" type="text" value="${state.promoCode || ''}" placeholder="Promo (SUNDER20 / FOODIE10)" class="flex-1 bg-brand-bg border border-brand-border rounded-xl px-3 py-2 text-xs text-white uppercase outline-none focus:border-brand-gold" />
+            <button onclick="applyPromoCode(document.getElementById('promo-input').value)" class="px-3.5 py-2 rounded-xl bg-brand-card hover:bg-brand-gold hover:text-brand-bg border border-brand-gold/50 text-brand-gold text-xs font-bold transition">
+              Apply
+            </button>
+          </div>
+
+          <div class="space-y-2 text-xs border-b border-brand-border/50 pb-3">
+            <div class="flex justify-between text-brand-sage"><span>Item Subtotal</span><span class="text-white font-semibold">Rs ${subtotal}</span></div>
+            <div class="flex justify-between text-emerald-400"><span>Promo Discount ${state.promoCode ? `(${state.promoCode})` : ''}</span><span class="font-semibold">- Rs ${discount}</span></div>
+            <div class="flex justify-between text-brand-sage"><span>Delivery Fee ${deliveryFee === 0 ? '(FREE over Rs 400)' : ''}</span><span class="${deliveryFee === 0 ? 'text-emerald-400' : 'text-white'} font-semibold">${deliveryFee === 0 ? 'FREE' : `Rs ${deliveryFee}`}</span></div>
+          </div>
+
+          <div class="flex justify-between items-center text-base font-extrabold">
+            <span class="text-white">Grand Total</span>
+            <span class="text-brand-gold">Rs ${grandTotal}</span>
+          </div>
+
+          <!-- Delivery Address -->
+          <div class="bg-brand-bg/70 border border-brand-border/60 rounded-xl p-3 text-xs space-y-1">
+            <div class="flex justify-between items-center">
+              <span class="font-semibold text-brand-gold"><i class="fa-solid fa-location-dot mr-1"></i> Delivering To</span>
+              <button onclick="switchTab('account')" class="text-sky-300 hover:underline text-[11px]">Change</button>
+            </div>
+            <p class="text-slate-300 leading-relaxed">${state.user.address}</p>
+          </div>
+
+          <!-- Payment Method -->
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="setPayment('COD')" class="py-2 rounded-xl text-xs font-semibold border transition ${state.paymentMethod === 'COD' ? 'bg-brand-gold text-brand-bg border-brand-gold' : 'bg-brand-bg border-brand-border text-brand-sage'}">
+              <i class="fa-solid fa-money-bill-wave mr-1"></i> Cash on Delivery
+            </button>
+            <button onclick="setPayment('Online')" class="py-2 rounded-xl text-xs font-semibold border transition ${state.paymentMethod === 'Online' ? 'bg-brand-gold text-brand-bg border-brand-gold' : 'bg-brand-bg border-brand-border text-brand-sage'}">
+              <i class="fa-solid fa-qrcode mr-1"></i> Online Pay
+            </button>
+          </div>
+
+          <button onclick="placeOrder(${grandTotal})" class="btn-gold w-full py-3 rounded-xl text-sm flex items-center justify-center gap-2 shadow-lg">
+            <i class="fa-solid fa-bag-shopping"></i> Place Order • Rs ${grandTotal}
+          </button>
+        </div>
+      `;
+    }
+
+    function setPayment(method) {
+      state.paymentMethod = method;
+      renderCart();
+    }
+
+    function placeOrder(grandTotal) {
+      const orderId = 'SFC-' + Math.floor(1050 + Math.random() * 900);
+      const orderItems = state.cart.map(c => {
+        const item = MENU_ITEMS.find(m => m.id === c.id);
+        return { name: item.name, qty: c.qty, price: item.price };
+      });
+      state.orders.unshift({
+        id: orderId,
+        date: 'Just Now',
+        items: orderItems,
+        total: grandTotal,
+        statusStep: 1,
+        statusText: 'Preparing',
+        payment: state.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Online Pay'
+      });
+
+      state.user.points += 15;
+      state.cart = [];
+      state.promoCode = null;
+      state.discountRate = 0;
+
+      updateCartBadges();
+      renderMenu();
+      syncProfileUI();
+
+      openModal(
+        'Order Placed Successfully! 🎉',
+        `Order ID: ${orderId}`,
+        `<p>Shukriya <strong>${state.user.name}</strong>! Aapka order <strong>Rs ${grandTotal}</strong> ka confirm ho gaya hai aur humara chef garma-garam khana bana raha hai.</p>
+         <p class="mt-2 text-amber-300 text-xs font-semibold"><i class="fa-solid fa-coins mr-1"></i> +15 Loyalty Points added to your account!</p>`,
+        'fa-circle-check'
+      );
+      switchTab('orders');
+    }
+
+    // ==================== ORDERS ====================
+    function renderOrders() {
+      const container = document.getElementById('orders-container');
+      const steps = ['Order Placed', 'Preparing', 'Out for Delivery', 'Delivered'];
+
+      container.innerHTML = state.orders.map(order => {
+        const summary = order.items.map(i => `${i.qty}x ${i.name}`).join(', ');
+        const badgeColor = order.statusStep === 3
+          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+          : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+
+        return `
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="text-base font-extrabold text-white">${order.id}</h3>
+                  <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${badgeColor}">${order.statusText}</span>
+                </div>
+                <p class="text-xs text-brand-sage mt-0.5">${order.date} • ${order.payment}</p>
+              </div>
+              <div class="text-right">
+                <p class="text-base font-extrabold text-brand-gold">Rs ${order.total}</p>
+                <button onclick="reorderItems('${order.id}')" class="text-[11px] font-semibold text-sky-300 hover:text-sky-200 underline mt-0.5">
+                  <i class="fa-solid fa-rotate-right mr-1"></i> Reorder
+                </button>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-200 bg-brand-bg/60 rounded-xl px-3 py-2 border border-brand-border/50">
+              ${summary}
+            </p>
+
+            <!-- Live Progress Bar -->
+            <div class="grid grid-cols-4 gap-1 pt-1">
+              ${steps.map((label, idx) => {
+                const done = idx <= order.statusStep;
+                return `
+                  <div class="flex flex-col items-center text-center gap-1.5">
+                    <div class="w-full h-1.5 rounded-full ${done ? 'bg-brand-gold' : 'bg-brand-bg'}"></div>
+                    <span class="text-[10px] font-semibold ${done ? 'text-brand-gold' : 'text-brand-sage/60'}">${label}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function reorderItems(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.items.forEach(oi => {
+        const menuItem = MENU_ITEMS.find(m => m.name === oi.name);
+        if (menuItem) {
+          const existing = state.cart.find(c => c.id === menuItem.id);
+          if (existing) existing.qty += oi.qty;
+          else state.cart.push({ id: menuItem.id, qty: oi.qty });
+        }
+      });
+      updateCartBadges();
+      renderMenu();
+      showToast(`Items from ${orderId} added to cart!`, 'success');
+      switchTab('cart');
+    }
+
+    // ==================== CHAT ====================
+    function renderChat() {
+      const feed = document.getElementById('chat-messages');
+      feed.innerHTML = state.messages.map(m => {
+        const isUser = m.sender === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[82%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm shadow ${
+              isUser
+                ? 'bg-brand-gold text-brand-bg font-medium rounded-br-sm'
+                : 'bg-brand-card border border-brand-border/70 text-slate-100 rounded-bl-sm'
+            }">
+              <p>${m.text}</p>
+              <span class="block text-[9px] mt-1 ${isUser ? 'text-brand-bg/70 text-right' : 'text-brand-sage'}">${m.time}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+      scrollChatBottom();
+    }
+
+    function scrollChatBottom() {
+      const feed = document.getElementById('chat-messages');
+      if (feed) feed.scrollTop = feed.scrollHeight;
+    }
+
+    function getCurrentTime() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function sendMessage(text) {
+      if (!text.trim()) return;
+      state.messages.push({ sender: 'user', text: text.trim(), time: getCurrentTime() });
+      renderChat();
+
+      // Simulated smart auto-reply
+      setTimeout(() => {
+        const lower = text.toLowerCase();
+        let reply = 'Ji bilkul! Humara team aapki help ke liye ready hai. Thodi der mein update dete hain. 😊';
+        if (lower.includes('kab tak') || lower.includes('order')) {
+          reply = 'Aapka order abhi garam-garam prepare ho raha hai, lagbhag 12-15 minutes mein delivery boy pahunch jayega! 🛵';
+        } else if (lower.includes('spicy')) {
+          reply = 'Done bhaiya! Extra spicy red garlic chutney ke saath bana rahe hain. 🌶️🔥';
+        } else if (lower.includes('location')) {
+          reply = `Aapki saved location hai: "${state.user.address}". Delivery boy call karke confirm kar lega. 📍`;
+        } else if (lower.includes('special')) {
+          reply = 'Aaj ka special hai Crispy Chicken Momo + Paneer Chowmein Combo! Code FOODIE10 lagakar 10% OFF paayein. 🥟🍜';
+        }
+        state.messages.push({ sender: 'admin', text: reply, time: getCurrentTime() });
+        renderChat();
+      }, 650);
+    }
+
+    function sendQuickReply(msg) {
+      sendMessage(msg);
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      sendMessage(input.value);
+      input.value = '';
+    }
+
+    // ==================== RATINGS & REVIEWS ====================
+    function renderStarSelector() {
+      const container = document.getElementById('star-selector');
+      container.innerHTML = [1, 2, 3, 4, 5].map(num => `
+        <button type="button" onclick="setRatingStar(${num})" class="transition transform hover:scale-110 ${num <= state.selectedStar ? 'text-amber-400' : 'text-slate-600'}">
+          <i class="fa-solid fa-star"></i>
+        </button>
+      `).join('');
+    }
+
+    function setRatingStar(num) {
+      state.selectedStar = num;
+      renderStarSelector();
+    }
+
+    function submitReview(e) {
+      e.preventDefault();
+      const comment = document.getElementById('review-comment').value.trim();
+      if (!comment) return;
+
+      state.reviews.unshift({
+        name: state.user.name,
+        rating: state.selectedStar,
+        food: document.getElementById('review-food-q').value,
+        delivery: document.getElementById('review-delivery-q').value,
+        pack: document.getElementById('review-pack-q').value,
+        comment,
+        date: 'Just Now'
+      });
+
+      document.getElementById('review-comment').value = '';
+      state.user.points += 10;
+      syncProfileUI();
+      renderReviews();
+      showToast('Thank you for your review! +10 Points earned ⭐', 'success');
+    }
+
+    function renderReviews() {
+      const list = document.getElementById('reviews-list');
+      document.getElementById('total-reviews-count').textContent = state.reviews.length;
+      const avg = (state.reviews.reduce((s, r) => s + r.rating, 0) / state.reviews.length).toFixed(1);
+      document.getElementById('avg-rating-score').textContent = avg;
+
+      list.innerHTML = state.reviews.map(r => `
+        <div class="glass-card rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-white">${r.name}</h4>
+              <p class="text-[11px] text-brand-sage">${r.date}</p>
+            </div>
+            <div class="text-amber-400 text-xs flex items-center gap-0.5">
+              ${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}
+            </div>
+          </div>
+          <p class="text-xs text-slate-200 leading-relaxed">${r.comment}</p>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <span class="text-[10px] bg-brand-bg px-2 py-0.5 rounded-full text-brand-sage border border-brand-border/60">${r.food}</span>
+            <span class="text-[10px] bg-brand-bg px-2 py-0.5 rounded-full text-brand-sage border border-brand-border/60">${r.delivery}</span>
+            <span class="text-[10px] bg-brand-bg px-2 py-0.5 rounded-full text-brand-sage border border-brand-border/60">${r.pack}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
+```
